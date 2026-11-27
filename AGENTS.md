@@ -12,17 +12,17 @@ A module extends Voxta Server. It is a .NET class library that the server loads 
 be a service (a model provider, a voice), a chat augmentation (tools the AI calls, text in the prompt, reactions to
 the chat), or a bridge to a game or another app. It has its own settings page in Voxta.
 
-This repository is one module, `Voxta.Modules.MyModule`, made from the
+This repository is one module, `Voxta.Modules.Dice`, made from the
 [voxta-module-template](https://github.com/voxta-ai/voxta-module-template).
 
 ## Where things are
 
 | Path | What it holds |
 |---|---|
-| `Voxta.Modules.MyModule/VoxtaModule.cs` | The entry point: registers the module and its services |
-| `Voxta.Modules.MyModule/module.json` | Id, version, the Voxta versions it supports, label, author, category |
-| `Voxta.Modules.MyModule/Configuration/` | The settings page |
-| `Voxta.Modules.MyModule/Assets/` | The logo |
+| `Voxta.Modules.Dice/VoxtaModule.cs` | The entry point: registers the module and its services |
+| `Voxta.Modules.Dice/module.json` | Id, version, the Voxta versions it supports, label, author, category |
+| `Voxta.Modules.Dice/Configuration/` | The settings page |
+| `Voxta.Modules.Dice/Assets/` | The logo |
 | `voxta-hub.json` | How Voxta Hub lists it: owner, rating, augmentation keys |
 | `global.json` | The .NET SDK it builds with |
 | `packages.lock.json` | The exact NuGet packages. Commit it: CI restores only what it names |

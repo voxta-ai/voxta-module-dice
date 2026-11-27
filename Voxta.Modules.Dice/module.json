@@ -1,0 +1,9 @@
+{
+  "id": "Voxta.Modules.Dice",
+  "version": "0.1.0",
+  "author": "Acid Bubbles",
+  "voxta": ">=1.13.1",
+  "label": "Dice",
+  "category": "Augmentations",
+  "description": "A roll_dice tool the character calls when chance should decide."
+}

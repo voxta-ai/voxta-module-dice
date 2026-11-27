@@ -2,9 +2,15 @@
   "owner": "",
   "modules": [
     {
-      "id": "Voxta.Modules.MyModule",
+      "id": "Voxta.Modules.Dice",
+      "label": "Dice",
+      "summary": "Lets characters roll dice when chance should decide: games, skill checks, coin-flip choices.",
+      "logo": "Voxta.Modules.Dice/Assets/logo.svg",
       "rating": "PG",
-      "augmentations": []
+      "tags": ["games", "tools", "example"],
+      "augmentations": [
+        { "key": "dice", "label": "Dice", "description": "Lets the character roll dice when chance should decide." }
+      ]
     }
   ]
 }

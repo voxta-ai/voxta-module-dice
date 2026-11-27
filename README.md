@@ -1,150 +1,41 @@
-# Voxta module template
+# Dice
 
-Start a Voxta module with its release pipeline ready: push a tag and Voxta servers can install it from your GitHub
-repository. The code is an empty module that registers with Voxta; replace it with yours.
+A Voxta module that lets characters roll dice. The character calls `roll_dice` whenever chance should decide: a
+game, a skill check, a choice left to fate. It never makes up a number.
 
-More examples (text generation, text to speech, tools): [voxta-sdk-examples](https://github.com/voxta-ai/voxta-sdk-examples).
+[![Install in Voxta](.github/install-in-voxta.svg)](https://portal.voxta.ai/modules/install?repo=voxta-ai/vx-module-dice)
 
-## Start
+## Use it
 
-In Voxta, with an assistant to write it with you: **Work › Workspaces → Add a workspace**, start from **Voxta module**
-(offered once the Module Development module is installed), give it a name. Voxta clones this repository, renames it the
-way `dotnet new` would, and checks this machine has the .NET SDK it needs. Allow what it asks for
-(`.voxta/workspace.json`), and chats there can edit the module, load it into Voxta, read why it failed and reload it.
+1. Install it, from the button above or **Add Modules → Module Registries** with `voxta-ai/vx-module-dice`.
+2. Turn on the `dice` augmentation on a character, or in a chat. Assistants get it without asking; the module's
+   settings say which chats do.
+3. Ask for a roll: "Roll 2d6 for the door."
 
-With `dotnet new` (renames everything):
+The model has to support tool calling.
+
+| Tool | Arguments |
+|---|---|
+| `roll_dice` | `sides`: 4, 6, 8, 10, 12, 20 or 100. `count`: 1 to 100, default 1 |
+
+It reads and changes nothing outside the chat, so Voxta never asks before a roll.
+
+## Build
 
 ```
-git clone https://github.com/voxta-ai/voxta-module-template
-dotnet new install ./voxta-module-template
-dotnet new voxta-module -n Weather -o voxta-weather --authorName YourName
+dotnet build
 ```
 
-Or **Use this template** on GitHub, then replace `MyModule` in the folder, project, solution, namespaces, `ServiceName`
-`module.json` and `voxta-hub.json`, `My Module` / `my_module` in the label and augmentation key, and `YourName` in `module.json`. CI fails until `MyModule` is gone.
-
-Commit `packages.lock.json` with the rest: builds use exactly those packages, and CI fails without it. A package change
-updates it on your next local build.
-
-## Develop
-
-1. `dotnet build`
-2. In Voxta, **Add Modules → Add Custom Module**, add the project folder, **Apply**. It shows with a Dev badge.
-3. Change, build (Voxta can keep running), **Apply**.
-
-Load errors, including Voxta APIs your module uses that the running Voxta lacks, show on the Custom Modules page.
-
-## module.json
-
-| Field | |
-|---|---|
-| `id` | Unique; the assembly name |
-| `version` | Your module's version; a release tag is `v` + this |
-| `voxta` | The Voxta versions it runs on, e.g. `>=1.13.0` |
-| `label`, `description` | How Voxta lists it |
-| `author` | Your name, shown as "by YourName" on its card; clicking it lists your modules. Letters, digits, spaces, `.`, `_`, `-`, 40 at most. Names with "voxta" in them are reserved for Voxta's own modules: the build fails |
-| `category` | Which module list it is under: `Services` (the default), `Augmentations`, `Devices`, `Games` or `Other` |
-| `platforms` | Only if not all, e.g. `["win-x64"]` |
-| `python` | pip requirements, if any |
-
-The SDK embeds it in the DLL and generates `ModuleInfo.Version` from it.
-
-The `Voxta.Sdk.Modules` version is the oldest Voxta you support, `ExcludeAssets="runtime"`: Voxta provides it, so a
-newer Voxta needs no rebuild. Raise it together with `voxta` when you need something newer: **Actions → bump voxta**
-sets both, rewrites `packages.lock.json`, bumps the module's version, builds, and opens a pull request (enable
-"Allow GitHub Actions to create and approve pull requests" under Settings → Actions). Merge it and tag.
-
-## What Voxta already does for you
-
-Inject these instead of building your own (`Voxta.Abstractions`):
-
-| You need | Use |
-|---|---|
-| The account to act for, its settings, its models | `IUserContexts`: `ForModuleAsync(ServiceName, userId)` for that account's install and settings (the account of a request, or who pressed Start), `ForUserAsync(userId)` for background work; then `CreateServiceAsync<ITextGenService>(...)`, `StartChatAsync(...)`, `CreateUnitOfWork()` |
-| A chat nobody types into | `IUserContext.StartChatAsync`, with `SubmitTranscripts`, `AcknowledgePlayback` and `HoldAudio` doing what a client would; contribute `IChatBridge` and declare `Supports.ChatBridge` so it shows on the Chat Bridges page |
-| A character to speak next, or a turn to end after a tool | `ClientSendMessage.NextSpeakerId` (with `Interrupt = false` to wait for the line being written); `ClientToolCallResultMessage.EndsTurn` |
-| HTTP for a page, a callback, or a game on this PC | `IModuleHttpEndpoints` (`ModuleHttpAccess.ApiKey` lets in a program that can't sign in, such as a game mod, with one of the account's API keys: pasted, or by device authorization), on Voxta's own port |
-| Characters, scenarios or books shipped with the module | `IAppResourceDeployer` |
-| Somewhere to keep files | `ICommonFolders.GetDataFolder(...)`, not the folder Voxta runs from |
-| Whether someone talking over a character means to stop them | `IInterruptionPolicy` with `IBackchannelWords` |
+In Voxta, **Add Modules → Add Custom Module**, add this folder, **Apply**. After each build, **Apply** again.
 
 ## Release
 
-1. Bump `version` in `module.json`, commit.
-2. `git tag v0.2.0 && git push --tags`. A tag with a suffix (`v0.2.0-beta.1`) is a pre-release. A repository with
-   several modules tags each one `<module id>/v0.2.0`.
+Bump `version` in `Voxta.Modules.Dice/module.json`, commit, then `git tag v0.2.0 && git push --tags`. The release
+workflow builds the zip and its `voxta-module.json` and attaches both to the GitHub release.
 
-The workflows here call Voxta's reusable ones ([voxta-module-actions](https://github.com/voxta-ai/voxta-module-actions)).
-`release.yml` builds the module, attests it, and creates the GitHub release with two assets:
-`<id>-<version>-any.zip` (what Voxta installs) and `voxta-module.json` (module.json as built, the zip's sha256).
-`dotnet publish -c Release -p:VoxtaModulePack=dist` makes the same two files locally. A zip is at most 32 MB:
-download CUDA, models and other large dependencies at runtime.
-
-Users add your repository in **Add Modules → Module Registries** (`owner/repo`) and install from there. Voxta checks
-each download against the sha256 in `voxta-module.json` and GitHub's own hash of the asset.
-
-### Install button
-
-Put this in your README, with your `owner/repo`:
-
-```markdown
-[![Install in Voxta](.github/install-in-voxta.svg)](https://portal.voxta.ai/modules/install?repo=owner/repo)
-```
-
-Clicking it shows what Voxta knows of your repository, then **Open in Voxta** opens Voxta on a page that lists the modules this repository releases, who publishes them and whether
-Voxta reviewed them; nothing is added until the user presses **Install**, and Voxta asks again before installing code it
-has not reviewed. Add `&module=Voxta.Modules.MyModule` to show one module of a repository that releases several.
-
-The link goes through the Voxta portal because GitHub removes `voxta://` links from READMEs. On a web page of your own,
-`voxta://modules/install?repo=owner/repo` opens Voxta directly.
-
-### List it on Voxta Hub
-
-[Voxta Hub](https://hub.voxta.ai/modules) lists modules with a page of their own, likes and an Install button, and
-links them from the characters that use their augmentation keys. The hub reads `voxta-hub.json`; it never hosts the
-code, installs come from your releases.
-
-1. In `voxta-hub.json`, set `owner` to your hub id, or your team's: both show on
-   [My modules](https://hub.voxta.ai/my-modules).
-2. List the keys your module provides in `augmentations`, as Voxta matches them: `"my_module"`, or
-   `{ "key": "my_module", "label": "My Module", "description": "What it lets a character do." }`. Set `rating`
-   (`PG`, `PG-13`, `R`, `X` or `XXX`).
-3. Push it, then on **My modules → Add a repo** paste the repository URL and submit. A moderator reviews it;
-   augmentation keys are yours once approved.
-4. To keep it current, add a webhook (Settings → Webhooks): `https://hub.voxta.ai/hub/v1/modules/github`,
-   `application/json`, push and release events, no secret. Otherwise the hub checks once a day.
-
-`label` and `summary` default to `module.json`; `readme` to `README.md`. A repository with several modules lists each
-one in `modules`.
-
-When a later Voxta breaks a release, cap its range without rebuilding: **Actions → edit release**, e.g.
-`>=1.13.0, <1.15.0`. The same workflow yanks a release.
-
-### In Voxta's own source
-
-A repository Voxta trusts also publishes to Voxta's module source, listed in every Voxta without adding the repository:
-
-1. Ask Voxta to trust it (they add it under **Admin → Module repos** in the Voxta portal, with its module ids).
-2. Protect its release tags: Settings → Rules → Rulesets, a tag ruleset on `v*`.
-3. Set the repository variable `VOXTA_PUBLISH` to `true` (`VOXTA_API_URL` picks another Voxta Cloud, e.g. staging).
-
-Releases then publish under the job's GitHub token, which tells Voxta Cloud the repository, commit, tag and workflow:
-no key to store. The repository has to be public, unless Voxta owns it. Deleting a release does not remove it from
-Voxta's source: yank it.
-
-## Verify a release
-
-In a public repository every zip is attested by GitHub: it was built by this repository's `release.yml` from the
-tagged commit.
-
-```
-gh attestation verify Voxta.Modules.MyModule-0.1.0-any.zip --repo <owner>/<repo>
-```
-
-The build is pinned (`packages.lock.json`, deterministic compiler output): rebuild the tag with
-`dotnet publish -c Release -p:ContinuousIntegrationBuild=true` on the .NET SDK `voxta-module.json` names (`dotnetSdk`)
-and the DLL matches the one in the zip. The zip itself differs (file times).
+Made from the [voxta-module-template](https://github.com/voxta-ai/voxta-module-template), which explains the rest:
+`module.json`, releases, Voxta Hub.
 
 ## License
 
-MIT, for the template. Your module is yours: change `LICENSE` to whatever you publish it under.
+MIT.
